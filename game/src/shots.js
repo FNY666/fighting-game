@@ -54,7 +54,7 @@ const SCENES = {
    * reaches only as far as its own arm.
    */
   distance: {
-    frames: 24,
+    frames: 26,
     setup(match) {
       // The two divers stand far apart, so the space between them shows the ranges.
       match.fighters[0].x = 330;
@@ -85,10 +85,10 @@ const SCENES = {
   controls: {
     frames: 11,
     setup(match) {
-      // The divers stand apart, so the move list on the left does not sit on top of them and
-      // both silhouettes read at a glance.
-      match.fighters[0].x = 700;
-      match.fighters[1].x = 775;
+      // The divers stand apart on the right of the screen, so the controls table on the left
+      // does not sit on top of them and both silhouettes read at a glance.
+      match.fighters[0].x = 860;
+      match.fighters[1].x = 935;
       match.fighters[0].health = 92;
       match.fighters[1].health = 64;
       match.fighters[0].meter = 66;
@@ -96,12 +96,12 @@ const SCENES = {
       match.ghostHealth = [0.7, 0.7];
       match.round = 3;
       match.wins = [1, 1];
-      match.showMoveList = true;
+      match.showControls = true;
     },
     steps: [
       { until: 4, hold: { p1: {}, p2: {} } },
       { until: 5, press: { p1: { light: true } } },
-      { until: 52, hold: { p1: {}, p2: {} } },
+      { until: 11, hold: { p1: {}, p2: {} } },
     ],
   },
 

@@ -40,14 +40,16 @@ class Shockwave {
     this.y = y;
     this.colour = colour;
     this.power = power;
-    this.life = Math.round(11 + power * 4);
+    this.life = Math.round(9 + power * 3);
     this.maxLife = this.life;
-    this.radius = 6 + power * 4;
+    this.radius = 7 + power * 3;
   }
 
   step(dt) {
     this.life -= 1;
-    this.radius += 3.5 + this.power * 2.5;
+    // The ring stays close to the hit: a wide ring stops reading as an impact and starts
+    // hiding the diver it just hit.
+    this.radius += 3 + this.power * 1.5;
     return this.life > 0;
   }
 }

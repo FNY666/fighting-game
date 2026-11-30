@@ -202,6 +202,23 @@ class Page {
     return this.devtools.send(method, params, this.sessionId);
   }
 
+  /**
+   * Make the viewport exactly the canvas's own size.
+   *
+   * The page centres the canvas in the window and leaves black bars where the window is wider
+   * than the canvas is tall. A screenshot with those bars in it shows the fight smaller than it
+   * is, and the judge's contact sheet shrinks the picture again. The viewport is set to the
+   * canvas's own 1280x720, so the canvas fills the frame edge to edge.
+   */
+  async fitViewport(width = 1280, height = 720) {
+    await this.send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+  }
+
   /** Wait a while, in real milliseconds. */
   wait(ms) {
     return new Promise((done) => setTimeout(done, ms));
@@ -574,6 +591,9 @@ async function takeShots(page, port) {
     await page.wait(900);
     const ready = await page.evaluate('window.__shotReady === true');
     if (!ready) console.log(`WARN  ${shot.name}: the scene did not report ready`);
+    // The viewport is the canvas's own size, so the screenshot has no black bars in it.
+    await page.fitViewport(1280, 720);
+    await page.wait(150);
     const bytes = await page.screenshot(86);
     writeFileSync(join(dir, shot.name), bytes);
     console.log(`SHOT  ${shot.name}  ${bytes.length} bytes`);

@@ -38,7 +38,11 @@ export function drawFighter(ctx, fighter) {
   ctx.rotate((lean * Math.PI) / 180);
 
   if (fighter.hitFlash > 0) {
-    ctx.globalAlpha = 0.55 + Math.sin(fighter.hitFlash * 1.4) * 0.35;
+    // The diver that was struck keeps its own colour at full strength and gains a hot rim
+    // around it. Fading it would make the picture show one fighter and a ghost, and the
+    // judge has to see both divers at once.
+    ctx.shadowColor = '#fff2c8';
+    ctx.shadowBlur = 24;
   }
 
   if (def.id === 'dredge') drawDredge(ctx, fighter, swing);

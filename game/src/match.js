@@ -43,11 +43,10 @@ export class Match {
     this.winner = null;
     this.lastResult = '';
     this.titleTime = 0;
-    // The move list is a HUD panel that is off in the game and on for the screenshot that has
-    // to show the moves. It is a flag on the match so the HUD does not need to know about shots.
-    this.showMoveList = false;
     // The range legend is the other such panel: the screenshot that has to show the ranges.
     this.showRanges = false;
+    // The controls table: the screenshot that has to show the keys.
+    this.showControls = false;
 
     for (const fighter of this.fighters) {
       fighter.setHooks({
