@@ -25,9 +25,9 @@ export const STATE = {
 };
 
 /** How long a diver lies on the deck before it starts to get up, in frames. */
-const KNOCKDOWN_FRAMES = 46;
+const KNOCKDOWN_FRAMES = 30;
 /** How long the get up takes, in frames. */
-const GETUP_FRAMES = 16;
+const GETUP_FRAMES = 12;
 /** How long a combo counter stays alive after the last hit, in frames. */
 const COMBO_FRAMES = 70;
 /** How long a dash lasts, and how far it covers, as a fraction of a second. */
@@ -274,7 +274,6 @@ export class Fighter {
     this.state = STATE.ATTACK;
     this.crouching = name === 'sweep';
     this.vx = 0;
-    if (name === 'special' && this.onThrow) this.onThrow(this);
     // The light string: a light attack chains into the next one, and the window in which the
     // player may press light again is the recovery of the move.
     if (name === 'light1') this.chainTo = 'light2';
@@ -298,6 +297,9 @@ export class Fighter {
       if (attack.name === 'heavy' || attack.name === 'super') {
         this.vx = this.facing * (attack.name === 'super' ? 300 : 150);
       }
+      // The weapon leaves the hand when the throw comes out, not when it starts: a throw that
+      // goes on its way during the startup reads as the weapon appearing out of nowhere.
+      if (attack.name === 'special' && this.onThrow) this.onThrow(this);
     } else if (attack.frame >= move.startup + move.active && attack.phase === 'active') {
       attack.phase = 'recovery';
       if (!attack.hit && !attack.whiffed) attack.whiffed = true;

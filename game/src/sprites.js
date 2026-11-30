@@ -328,17 +328,32 @@ function drawLure(ctx, fighter, swing) {
 /** The guard bubble: a bright shell in front of a guarding diver. */
 function drawGuardBubble(ctx, fighter) {
   const def = fighter.character;
-  const strength = fighter.guardFlash > 0 ? 1 : 0.7;
+  // The shell is bright when a hit has just been stopped against it and softer while the
+  // diver is only holding guard, so a block reads as an event and not as a state.
+  const strength = fighter.guardFlash > 0 ? 1 : 0.45;
   ctx.save();
-  ctx.globalAlpha = 0.34 + strength * 0.24;
-  ctx.strokeStyle = COLOURS.guard;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(fighter.facing * 26, -fighter.currentHeight * 0.55, 20, fighter.currentHeight * 0.46, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.globalAlpha = 0.12 + strength * 0.1;
+  // A glow behind the shell, so it is visible against the dark water.
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.2 + strength * 0.45;
   ctx.fillStyle = COLOURS.guard;
+  ctx.beginPath();
+  ctx.ellipse(fighter.facing * 28, -fighter.currentHeight * 0.55, 24, fighter.currentHeight * 0.48, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalAlpha = 0.6 + strength * 0.4;
+  ctx.strokeStyle = COLOURS.guard;
+  ctx.lineWidth = 3 + strength * 3;
+  ctx.beginPath();
+  ctx.ellipse(fighter.facing * 28, -fighter.currentHeight * 0.55, 24, fighter.currentHeight * 0.48, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // The shell is a hard edge: it says the diver is behind something.
+  ctx.globalAlpha = 0.35 + strength * 0.4;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(fighter.facing * 28, -fighter.currentHeight * 0.55, 19, fighter.currentHeight * 0.4, 0, 0, Math.PI * 2);
+  ctx.stroke();
   ctx.restore();
 }
 

@@ -230,8 +230,14 @@ export class Match {
 
     const power = attackerMove.damage >= 14 ? 1.5 : 1;
     // The whole of the impact: sparks, a spreading ring and grit off the deck. A light hit
-    // gets the small version, a heavy one gets a ring that reads at a glance.
-    this.effects.impact(point.x, point.y, power * (counter ? 1.4 : 1), counter ? COLOURS.sparkHot : COLOURS.spark);
+    // gets the small version, a heavy one gets a ring that reads at a glance. A blocked hit
+    // gets the guard's own colour, so a block is never mistaken for a clean hit.
+    this.effects.impact(
+      point.x,
+      point.y,
+      power * (counter ? 1.4 : 1),
+      blocked ? COLOURS.guard : counter ? COLOURS.sparkHot : COLOURS.spark,
+    );
 
     if (blocked) {
       this.effects.number(point.x, point.y - 18, result.damage, 'chip');
@@ -251,8 +257,11 @@ export class Match {
         this.hitstop = attackerMove.damage >= 14 ? HITSTOP_HEAVY : HITSTOP_LIGHT;
         this.onSound(attackerMove.damage >= 14 ? 'heavy' : 'light');
       }
-      // A hit that breaks a guard gets a ring of sparks.
-      if (move.guardBreak && guard) this.effects.ring(point.x, point.y, 'guard');
+      // A hit that breaks a guard gets a ring of sparks and says so.
+      if (move.guardBreak && guard) {
+        this.effects.ring(point.x, point.y, 'guard');
+        this.effects.callout('GUARD BREAK', point.x, point.y - 62, COLOURS.guard, 55);
+      }
     }
 
     if (defender.health <= 0) this.knockOut(defender, attacker);
