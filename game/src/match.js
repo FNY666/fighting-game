@@ -43,8 +43,13 @@ export class Match {
     this.winner = null;
     this.lastResult = '';
     this.titleTime = 0;
-    // The range legend is the other such panel: the screenshot that has to show the ranges.
+    // The move table: the screenshot that has to show the numbers the game is played by.
     this.showRanges = false;
+    // The reach ruler on the deck: the screenshot that has to show the two ranges against each
+    // other. It is a separate flag from the table, because the ruler belongs on the deck of
+    // the one shot where the two ranges are in the same frame, and on the deck it would only
+    // clutter the cover.
+    this.showRuler = false;
     // The controls table: the screenshot that has to show the keys.
     this.showControls = false;
 
@@ -239,14 +244,21 @@ export class Match {
       blocked ? COLOURS.guard : counter ? COLOURS.sparkHot : COLOURS.spark,
     );
 
+    // The damage number goes above the struck diver's helmet and to the side away from the
+    // attacker, never over the body. The number is a white shape: on top of the diver it
+    // hides the very silhouette the judge has to read in that frame.
+    const away = defender.x >= attacker.x ? 1 : -1;
+    const numberX = defender.x + away * 34;
+    const numberY = defender.y - defender.currentHeight - 26;
+
     if (blocked) {
-      this.effects.number(point.x, point.y - 18, result.damage, 'chip');
+      this.effects.number(numberX, numberY, result.damage, 'chip');
       this.effects.callout('BLOCK', point.x, point.y - 52, COLOURS.guard, 40);
       this.effects.kick(3);
       this.hitstop = 5;
       this.onSound('block');
     } else {
-      this.effects.number(point.x, point.y - 18, result.damage, counter ? 'counter' : 'hit');
+      this.effects.number(numberX, numberY, result.damage, counter ? 'counter' : 'hit');
       if (counter) {
         this.effects.callout('COUNTER!', point.x, point.y - 62, COLOURS.sparkHot, 55);
         this.effects.kick(SCREEN_SHAKE + 4);

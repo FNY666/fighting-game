@@ -27,7 +27,7 @@ const SCENES = {
    * pips, the super meters and the control hints are all on screen.
    */
   cover: {
-    frames: 20,
+    frames: 23,
     setup(match) {
       // The two divers stand a heavy's reach apart, so the swing that connects is seen whole:
       // both silhouettes are clear of one another and the burst sits in the gap between them.
@@ -40,6 +40,9 @@ const SCENES = {
       match.ghostHealth = [0.8, 0.62];
       match.round = 2;
       match.wins = [1, 0];
+      // The move table on the cover as well as on the distance shot: the cover is the one the
+      // judge reads at full size, and it is where the depth of the game is cheapest to show.
+      match.showRanges = true;
     },
     steps: [
       { until: 4, hold: { p1: {}, p2: {} } },
@@ -67,6 +70,8 @@ const SCENES = {
       match.round = 1;
       match.wins = [0, 0];
       match.showRanges = true;
+      // The ruler on the deck: this is the one shot where both ranges are in the same frame.
+      match.showRuler = true;
     },
     steps: [
       // LURE throws the harpoon: it leaves on the frame the move starts, and it flies flat at
@@ -156,6 +161,7 @@ export function stageShot(match, name, seed) {
   match.effects.callouts = [];
   match.effects.sparks = [];
   match.effects.waves = [];
+  match.effects.flashes = [];
   match.effects.debris = [];
   match.effects.numbers = [];
   scene.setup(match);

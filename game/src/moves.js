@@ -81,6 +81,7 @@ export const PROJECTILES = {
     speed: 300,
     arc: 150, // how much it falls over its travel
     gravity: 420,
+    flight: 240, // the distance it covers before it strikes the deck
     damage: 13,
     reach: 18,
     hitstun: 16,
@@ -96,6 +97,7 @@ export const PROJECTILES = {
     speed: 620,
     arc: 0,
     gravity: 0,
+    flight: 620, // the distance it covers before it is spent
     damage: 10,
     reach: 26,
     hitstun: 14,

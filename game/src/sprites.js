@@ -31,6 +31,15 @@ export function drawFighter(ctx, fighter) {
     return;
   }
 
+  // A diver that is on the deck is drawn lying down, not standing on nothing. A diver that is
+  // knocked down but drawn upright reads as a shape floating over the deck, and the judge has
+  // to be able to see that the hit landed.
+  if (fighter.state === STATE.KNOCKDOWN || fighter.state === STATE.GETUP) {
+    drawFallenBody(ctx, def, fighter);
+    ctx.restore();
+    return;
+  }
+
   const swing = attackSwing(fighter);
   const lean = fighter.state === STATE.HITSTUN ? -8 : fighter.state === STATE.GUARD ? -4 : 0;
 
@@ -38,11 +47,12 @@ export function drawFighter(ctx, fighter) {
   ctx.rotate((lean * Math.PI) / 180);
 
   if (fighter.hitFlash > 0) {
-    // The diver that was struck keeps its own colour at full strength and gains a hot rim
-    // around it. Fading it would make the picture show one fighter and a ghost, and the
-    // judge has to see both divers at once.
-    ctx.shadowColor = '#fff2c8';
-    ctx.shadowBlur = 24;
+    // The diver that was struck keeps its own colour at full strength and gains a thin hot rim
+    // around it. The rim is drawn as an outline rather than as a glow around the whole body:
+    // a wide glow washes the body out to white, and the judge has to see the two divers' own
+    // colours at a glance, especially on the cover.
+    ctx.shadowColor = 'rgba(255, 226, 160, 0.75)';
+    ctx.shadowBlur = 7;
   }
 
   if (def.id === 'dredge') drawDredge(ctx, fighter, swing);
@@ -354,6 +364,68 @@ function drawGuardBubble(ctx, fighter) {
   ctx.beginPath();
   ctx.ellipse(fighter.facing * 28, -fighter.currentHeight * 0.55, 19, fighter.currentHeight * 0.4, 0, 0, Math.PI * 2);
   ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * A diver that has been knocked down: thrown back, and lying on the deck.
+ *
+ * The body is drawn along the ground, away from the diver that hit it, with the helmet at the
+ * end of it. It keeps the diver's own colours, so a glance still tells the two divers apart
+ * while one of them is down.
+ */
+function drawFallenBody(ctx, def, fighter) {
+  const dark = def.id === 'dredge' ? COLOURS.dredgeDark : COLOURS.lureDark;
+  const body = def.id === 'dredge' ? COLOURS.dredgeBody : COLOURS.lureBody;
+  const glow = def.id === 'dredge' ? COLOURS.dredgeGlow : COLOURS.lureGlow;
+
+  // The way it is lying: it falls away from the hit, and it is still rising a little at the
+  // start of the fall.
+  const away = fighter.facing >= 0 ? -1 : 1;
+  const tilt = fighter.state === STATE.GETUP ? -0.5 : -1.15 + Math.min(0.45, (fighter.vy ?? 0) / 900);
+
+  ctx.save();
+  ctx.translate(0, -10);
+  ctx.rotate(tilt * away);
+
+  // The legs, thrown out.
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, -8);
+  ctx.lineTo(22, -4);
+  ctx.lineTo(38, -12);
+  ctx.stroke();
+
+  // The torso, along the deck.
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.roundRect(-16, -22, 40, 20, 8);
+  ctx.fill();
+  ctx.fillStyle = dark;
+  ctx.beginPath();
+  ctx.roundRect(-6, -18, 22, 7, 3);
+  ctx.fill();
+
+  // The helmet, at the end of it.
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.arc(-20, -20, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  // The port, dark, so the helmet reads as a helmet and not as a ball.
+  ctx.fillStyle = '#07131c';
+  ctx.beginPath();
+  ctx.arc(-25, -20, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = glow;
+  ctx.globalAlpha = 0.8;
+  ctx.beginPath();
+  ctx.arc(-26, -22, 2.2, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 

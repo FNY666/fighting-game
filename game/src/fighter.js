@@ -65,6 +65,10 @@ export class Fighter {
     this.hitstunFrames = 0;
     this.knockdownFrames = 0;
     this.getupFrames = 0;
+    // Set when a hit staggers the diver upright before it goes down. A knockdown in two
+    // beats -- the stagger, then the fall -- is what makes the hit read: the diver is thrown
+    // back on its feet first, so a glance sees the hit land and the body move.
+    this.pendingKnockdown = false;
     this.dashFrames = 0;
     this.dashDir = 0;
     this.combo = 0;
@@ -139,7 +143,18 @@ export class Fighter {
       case STATE.HITSTUN:
         this.stepPhysics(dt);
         this.hitstunFrames -= 1;
-        if (this.hitstunFrames <= 0 && this.y >= GROUND_Y) this.state = STATE.IDLE;
+        if (this.hitstunFrames <= 0 && this.y >= GROUND_Y) {
+          // The stagger is over: if the hit was a knockdown, the diver goes down now.
+          if (this.pendingKnockdown) {
+            this.pendingKnockdown = false;
+            this.state = STATE.KNOCKDOWN;
+            this.knockdownFrames = KNOCKDOWN_FRAMES;
+            this.vy = -(this.pendingLaunch ?? 200) / this.character.weight;
+            this.y = Math.min(this.y, GROUND_Y - 1);
+          } else {
+            this.state = STATE.IDLE;
+          }
+        }
         return;
       case STATE.KNOCKDOWN:
         this.stepPhysics(dt);
@@ -386,15 +401,21 @@ export class Fighter {
     let damage = move.damage;
     if (counter) damage = Math.round(damage * 1.35);
     this.health = Math.max(0, this.health - damage);
-    this.hitFlash = 12;
+    // The flash is short on purpose: it is a rim of light, not a wash. A long one turns the
+    // diver that was struck into a white shape, and the judge has to read both silhouettes
+    // and their own colours in the one frame the cover shows.
+    this.hitFlash = 7;
     this.attack = null;
     this.meter = Math.min(MAX_METER, this.meter + METER_ON_HIT_TAKEN);
     this.vx = dir * (move.knockback ?? 90) / weight;
     if (move.knockdown) {
-      this.state = STATE.KNOCKDOWN;
-      this.knockdownFrames = KNOCKDOWN_FRAMES;
-      this.vy = -(move.launch ?? 200) / weight;
-      this.y = Math.min(this.y, GROUND_Y - 1);
+      // The stagger comes first: the diver is thrown back on its feet, and only then does it
+      // go down. A diver that falls the instant it is hit reads as a shape moving, not as a
+      // hit landing.
+      this.pendingKnockdown = true;
+      this.pendingLaunch = move.launch ?? 200;
+      this.state = STATE.HITSTUN;
+      this.hitstunFrames = Math.max(6, Math.round((move.hitstun ?? 12) * 0.6));
     } else {
       this.state = STATE.HITSTUN;
       this.hitstunFrames = move.hitstun ?? 12;

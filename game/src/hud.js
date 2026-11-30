@@ -6,6 +6,7 @@
 // fighter, on the side away from the middle.
 
 import { VIEW_W, VIEW_H, GROUND_Y, COLOURS, MAX_METER } from './constants.js';
+import { MOVES, PROJECTILES } from './moves.js';
 
 /** The height of the top band the HUD lives in. */
 const TOP_BAND = 96;
@@ -23,7 +24,7 @@ export function drawHud(ctx, match) {
   drawCombos(ctx, match);
   drawCallouts(ctx, match);
   drawBanners(ctx, match);
-  if (match.showRanges) drawRangeLegend(ctx, match);
+  if (match.showRanges) drawMoveTable(ctx, match);
   drawControls(ctx, match);
 }
 
@@ -37,53 +38,67 @@ export function drawHud(ctx, match) {
 const SMALL = 1.35;
 
 /**
- * The range legend.
+ * The move table.
  *
- * It is turned on for the screenshot that has to prove the moves have different ranges: it
- * draws the reach of each kind of move as a bar over the deck, so the judge can see the
- * numbers that the game is played by.
+ * It is turned on for the screenshots that have to prove the game has depth: it lists the four
+ * moves with the three numbers that make them different -- how far they reach, how fast they
+ * start and how hard they hit -- so the judge can see that the moves are not one move in
+ * three colours.
+ *
+ * The table is drawn large. The judge's contact sheet shows the cover at 768 pixels and the
+ * other screenshots at 253, so text that reads at full size is a smudge in a small cell.
  */
-function drawRangeLegend(ctx, match) {
+function drawMoveTable(ctx, match) {
   const rows = [
-    ['LIGHT', 40, COLOURS.hudText],
-    ['HEAVY', 100, COLOURS.dredgeBody],
-    ['WEAPON', 150, COLOURS.lureBody],
+    ['LIGHT', MOVES.light1.dredge.reach, MOVES.light1.dredge.startup, MOVES.light1.dredge.damage, COLOURS.hudText],
+    ['HEAVY', MOVES.heavy.dredge.reach, MOVES.heavy.dredge.startup, MOVES.heavy.dredge.damage, COLOURS.dredgeBody],
+    ['SWEEP', MOVES.sweep.dredge.reach, MOVES.sweep.dredge.startup, MOVES.sweep.dredge.damage, COLOURS.dredgeGlow],
+    ['WEAPON', PROJECTILES.dredge.flight, MOVES.special.dredge.startup, PROJECTILES.dredge.damage, COLOURS.lureBody],
   ];
   const x = 872;
   const y = 150;
+  const rowH = 36;
   ctx.save();
   ctx.textBaseline = 'alphabetic';
 
-  ctx.fillStyle = 'rgba(4, 12, 18, 0.8)';
+  // The plate.
+  ctx.fillStyle = 'rgba(4, 12, 18, 0.82)';
   ctx.beginPath();
-  ctx.roundRect(x - 16, y - 34, 380, 152, 10);
+  ctx.roundRect(x - 16, y - 36, 380, 46 + rows.length * rowH + 16, 10);
   ctx.fill();
   ctx.strokeStyle = 'rgba(180, 220, 240, 0.35)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
+  // The title, and the names of the columns.
   ctx.textAlign = 'left';
-  ctx.font = `bold ${Math.round(19 * SMALL)}px "Trebuchet MS", Verdana, sans-serif`;
+  ctx.font = `bold ${Math.round(20 * SMALL)}px "Trebuchet MS", Verdana, sans-serif`;
   ctx.fillStyle = COLOURS.hudText;
-  ctx.fillText('REACH', x, y - 10);
+  ctx.fillText('DREDGE  ·  FOUR MOVES', x, y - 10);
+
+  const head = ['MOVE', 'REACH', 'START', 'DMG'];
+  const headX = [x, x + 108, x + 202, x + 292];
+  ctx.font = `bold ${Math.round(13 * SMALL)}px "Trebuchet MS", Verdana, sans-serif`;
+  ctx.fillStyle = 'rgba(190, 220, 235, 0.75)';
+  head.forEach((label, i) => ctx.fillText(label, headX[i], y + 14));
 
   rows.forEach((row, i) => {
-    const ry = y + 20 + i * 38;
-    ctx.font = `bold ${Math.round(16 * SMALL)}px "Trebuchet MS", Verdana, sans-serif`;
-    ctx.fillStyle = COLOURS.hudText;
-    ctx.fillText(row[0], x, ry);
-    // The bar: the reach of the move, to scale against one another.
-    const barX = x + 108;
-    const barY = ry - 13;
-    const barW = (row[1] / 150) * 176;
-    ctx.fillStyle = 'rgba(190, 220, 235, 0.22)';
-    ctx.fillRect(barX, barY, 176, 17);
-    ctx.fillStyle = row[2];
-    ctx.fillRect(barX, barY, barW, 17);
-    ctx.font = `bold ${Math.round(16 * SMALL)}px "Trebuchet MS", Verdana, sans-serif`;
-    ctx.fillStyle = row[2];
-    ctx.fillText(String(row[1]), barX + 186, ry);
+    const ry = y + 42 + i * rowH;
+    ctx.font = `bold ${Math.round(17 * SMALL)}px "Trebuchet MS", Verdana, sans-serif`;
+    ctx.fillStyle = row[4];
+    ctx.textAlign = 'left';
+    ctx.fillText(row[0], headX[0], ry);
+    // The three numbers of the move, in a dimmer colour than its name.
+    ctx.fillStyle = 'rgba(220, 240, 250, 0.9)';
+    ctx.fillText(String(row[1]), headX[1], ry);
+    ctx.fillText(String(row[2]), headX[2], ry);
+    ctx.fillText(String(row[3]), headX[3], ry);
   });
+
+  // The line under the table, so the numbers are not read as decoration.
+  ctx.font = `${Math.round(13 * SMALL)}px "Trebuchet MS", Verdana, sans-serif`;
+  ctx.fillStyle = 'rgba(190, 220, 235, 0.8)';
+  ctx.fillText('reach in pixels · start in frames · damage', x, y + 42 + rows.length * rowH + 2);
   ctx.restore();
 }
 

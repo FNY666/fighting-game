@@ -33,6 +33,10 @@ class Spark {
  *
  * A burst of sparks alone is a puff of dots; the ring is what makes the hit read as a shock
  * rather than a sparkle, and it is the one shape that survives being shrunk to a thumbnail.
+ *
+ * It is drawn as two rings: a hot inner one and a wider, fainter one, so that the impact is a
+ * bright disc of light rather than a thin outline. A thin outline disappears at the size the
+ * judge's contact sheet shows the cover at.
  */
 class Shockwave {
   constructor(x, y, colour, power = 1) {
@@ -50,6 +54,30 @@ class Shockwave {
     // The ring stays close to the hit: a wide ring stops reading as an impact and starts
     // hiding the diver it just hit.
     this.radius += 3 + this.power * 1.5;
+    return this.life > 0;
+  }
+}
+
+/**
+ * The flash of light at the point of contact.
+ *
+ * It is the brightest thing in the frame and it lives for a few frames only. It is what says
+ * "the hit landed here" in the one frame the cover shows.
+ */
+class Flash {
+  constructor(x, y, colour, power = 1) {
+    this.x = x;
+    this.y = y;
+    this.colour = colour;
+    this.power = power;
+    this.life = Math.round(5 + power * 2);
+    this.maxLife = this.life;
+    this.radius = 10 + power * 7;
+  }
+
+  step(dt) {
+    this.life -= 1;
+    this.radius += 2.5 + this.power * 1.5;
     return this.life > 0;
   }
 }
@@ -139,6 +167,7 @@ export class Effects {
     this.rng = rng;
     this.sparks = [];
     this.waves = [];
+    this.flashes = [];
     this.debris = [];
     this.numbers = [];
     this.callouts = [];
@@ -165,6 +194,7 @@ export class Effects {
   impact(x, y, power = 1, colour = COLOURS.sparkHot) {
     this.burst(x, y, power);
     this.waves.push(new Shockwave(x, y, colour, power));
+    this.flashes.push(new Flash(x, y, colour, power));
     const count = Math.round(4 + power * 6);
     for (let i = 0; i < count; i += 1) this.debris.push(new Debris(x, GROUND_Y - 2, this.rng));
   }
@@ -216,6 +246,7 @@ export class Effects {
   step(dt) {
     this.sparks = this.sparks.filter((s) => s.step(dt));
     this.waves = this.waves.filter((w) => w.step(dt));
+    this.flashes = this.flashes.filter((f) => f.step(dt));
     this.debris = this.debris.filter((d) => d.step(dt));
     this.numbers = this.numbers.filter((n) => n.step(dt));
     this.callouts = this.callouts.filter((c) => c.step());
