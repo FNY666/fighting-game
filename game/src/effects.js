@@ -1,0 +1,169 @@
+// The things that happen around a hit: the sparks at the point of contact, the damage numbers
+// that float up, the call-outs that name a counter-hit, the banners that announce a round, and
+// the shake of the camera. Everything here is drawn for a short while and then dies.
+
+import { VIEW_W, VIEW_H, COLOURS } from './constants.js';
+
+/** A burst of sparks at a point. */
+class Spark {
+  constructor(x, y, rng, power = 1) {
+    this.x = x;
+    this.y = y;
+    this.vx = rng.spread(260 * power);
+    this.vy = rng.spread(220 * power) - 60;
+    this.life = rng.range(14, 30);
+    this.maxLife = this.life;
+    this.size = rng.range(1.6, 4.2);
+    this.hot = rng.chance(0.4);
+  }
+
+  step(dt) {
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.vy += 520 * dt;
+    this.vx *= 0.94;
+    this.life -= 1;
+    return this.life > 0;
+  }
+}
+
+/** A number that floats up and fades. */
+class DamageNumber {
+  constructor(x, y, amount, kind) {
+    this.x = x;
+    this.y = y;
+    this.vy = -70;
+    this.amount = amount;
+    this.kind = kind; // 'hit', 'counter', 'chip'
+    this.life = 52;
+    this.maxLife = 52;
+  }
+
+  step(dt) {
+    this.y += this.vy * dt;
+    this.vy *= 0.94;
+    this.life -= 1;
+    return this.life > 0;
+  }
+}
+
+/** A word that appears in the middle of the screen and fades. */
+class Callout {
+  constructor(text, x, y, colour, life = 70) {
+    this.text = text;
+    this.x = x;
+    this.y = y;
+    this.colour = colour;
+    this.life = life;
+    this.maxLife = life;
+  }
+
+  step() {
+    this.life -= 1;
+    return this.life > 0;
+  }
+}
+
+/** A banner: the round announcement, FIGHT, the knockout, the winner. */
+class Banner {
+  constructor(text, sub, life, colour = COLOURS.hudText) {
+    this.text = text;
+    this.sub = sub ?? '';
+    this.life = life;
+    this.maxLife = life;
+    this.colour = colour;
+  }
+
+  step() {
+    this.life -= 1;
+    return this.life > 0;
+  }
+}
+
+export class Effects {
+  constructor(rng) {
+    this.rng = rng;
+    this.sparks = [];
+    this.numbers = [];
+    this.callouts = [];
+    this.banners = [];
+    this.shake = 0;
+    this.shakeX = 0;
+    this.shakeY = 0;
+    this.flash = 0;
+    this.flashColour = '#ffffff';
+    this.slowmo = 0;
+  }
+
+  /** A burst of sparks at a point. */
+  burst(x, y, power = 1) {
+    const count = Math.round(8 + power * 10);
+    for (let i = 0; i < count; i += 1) this.sparks.push(new Spark(x, y, this.rng, power));
+  }
+
+  /** A ring of sparks, for a hit that breaks a guard. */
+  ring(x, y, colour) {
+    for (let i = 0; i < 16; i += 1) {
+      const angle = (i / 16) * Math.PI * 2;
+      const spark = new Spark(x, y, this.rng, 0.8);
+      spark.vx = Math.cos(angle) * 240;
+      spark.vy = Math.sin(angle) * 240;
+      spark.hot = colour === 'guard';
+      this.sparks.push(spark);
+    }
+  }
+
+  /** A damage number that floats up. */
+  number(x, y, amount, kind = 'hit') {
+    this.numbers.push(new DamageNumber(x, y, amount, kind));
+  }
+
+  /** A word in the middle of the screen. */
+  callout(text, x = VIEW_W / 2, y = VIEW_H * 0.36, colour = COLOURS.hudText, life = 70) {
+    this.callouts.push(new Callout(text, x, y, colour, life));
+  }
+
+  /** A banner across the screen. */
+  banner(text, sub, life, colour) {
+    this.banners.push(new Banner(text, sub, life, colour));
+  }
+
+  /** Shake the camera. */
+  kick(amount) {
+    this.shake = Math.max(this.shake, amount);
+  }
+
+  /** A flash of the whole screen, for a super. */
+  flashScreen(colour = '#ffffff', amount = 1) {
+    this.flash = Math.max(this.flash, amount);
+    this.flashColour = colour;
+  }
+
+  /** Slow the world down for a few frames, for the super. */
+  slow(amount = 8) {
+    this.slowmo = Math.max(this.slowmo, amount);
+  }
+
+  /** Advance every effect and draw the shake offset. */
+  step(dt) {
+    this.sparks = this.sparks.filter((s) => s.step(dt));
+    this.numbers = this.numbers.filter((n) => n.step(dt));
+    this.callouts = this.callouts.filter((c) => c.step());
+    this.banners = this.banners.filter((b) => b.step());
+    if (this.shake > 0) {
+      this.shake = Math.max(0, this.shake - 1);
+      this.shakeX = this.rng.spread(this.shake);
+      this.shakeY = this.rng.spread(this.shake * 0.6);
+    } else {
+      this.shakeX = 0;
+      this.shakeY = 0;
+    }
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - 0.06);
+    if (this.slowmo > 0) this.slowmo -= 1;
+  }
+
+  /** The time scale the match should run at: slow for a few frames after a super. */
+  get timeScale() {
+    return this.slowmo > 0 ? 0.28 : 1;
+  }
+}

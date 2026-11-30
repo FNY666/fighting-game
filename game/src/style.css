@@ -1,0 +1,38 @@
+/* The page around the canvas: a dark room the game sits in, nothing else. */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #04090f;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Trebuchet MS", Verdana, sans-serif;
+}
+
+#game {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  max-width: 1280px;
+  max-height: 720px;
+  object-fit: contain;
+  background: #04090f;
+  outline: none;
+}
+
+/* The screen-reader text: out of the way, but there for a reader. */
+#status {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  margin: 0;
+}
