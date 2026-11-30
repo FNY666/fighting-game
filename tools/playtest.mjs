@@ -562,9 +562,9 @@ async function runChecks(page) {  const results = [];
 /** Take the four screenshots, each from its own scene. */
 async function takeShots(page, port) {
   const shots = [
-    { name: '1-fight.jpg', query: '?shot=fight&seed=7' },
-    { name: '2-heavy-hit.jpg', query: '?shot=heavy&seed=7' },
-    { name: '3-guard.jpg', query: '?shot=guard&seed=7' },
+    { name: '1-cover.jpg', query: '?shot=cover&seed=7' },
+    { name: '2-distance.jpg', query: '?shot=distance&seed=7' },
+    { name: '3-controls.jpg', query: '?shot=controls&seed=7' },
     { name: '4-ko.jpg', query: '?shot=ko&seed=7' },
   ];
   const dir = join(repoRoot, 'screenshots');

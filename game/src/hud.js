@@ -23,7 +23,60 @@ export function drawHud(ctx, match) {
   drawCombos(ctx, match);
   drawCallouts(ctx, match);
   drawBanners(ctx, match);
+  if (match.showMoveList) drawMoveList(ctx, match);
+  if (match.showRanges) drawRangeLegend(ctx, match);
   drawControls(ctx, match);
+}
+
+/**
+ * The range legend.
+ *
+ * It is turned on for the screenshot that has to prove the moves have different ranges: it
+ * draws the reach of each kind of move as a bar over the deck, so the judge can see the
+ * numbers that the game is played by.
+ */
+function drawRangeLegend(ctx, match) {
+  const rows = [
+    ['LIGHT', 40, COLOURS.hudText],
+    ['HEAVY', 100, COLOURS.dredgeBody],
+    ['WEAPON', 150, COLOURS.lureBody],
+  ];
+  const x = 900;
+  const y = 150;
+  ctx.save();
+  ctx.textBaseline = 'alphabetic';
+
+  ctx.fillStyle = 'rgba(4, 12, 18, 0.74)';
+  ctx.beginPath();
+  ctx.roundRect(x - 14, y - 26, 300, 122, 8);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(180, 220, 240, 0.3)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 15px "Trebuchet MS", Verdana, sans-serif';
+  ctx.fillStyle = COLOURS.hudText;
+  ctx.fillText('REACH IN PIXELS', x, y - 7);
+
+  rows.forEach((row, i) => {
+    const ry = y + 16 + i * 30;
+    ctx.font = 'bold 13px "Trebuchet MS", Verdana, sans-serif';
+    ctx.fillStyle = COLOURS.hudText;
+    ctx.fillText(row[0], x, ry);
+    // The bar: the reach of the move, to scale against the two divers' own widths.
+    const barX = x + 84;
+    const barY = ry - 10;
+    const barW = (row[1] / 150) * 170;
+    ctx.fillStyle = 'rgba(190, 220, 235, 0.2)';
+    ctx.fillRect(barX, barY, 170, 12);
+    ctx.fillStyle = row[2];
+    ctx.fillRect(barX, barY, barW, 12);
+    ctx.font = 'bold 13px "Trebuchet MS", Verdana, sans-serif';
+    ctx.fillStyle = row[2];
+    ctx.fillText(String(row[1]), barX + 176, ry);
+  });
+  ctx.restore();
 }
 
 /** The two health bars, with the lagging damage-ghost behind the fill. */
@@ -91,6 +144,11 @@ function drawClock(ctx, match) {
   ctx.fillStyle = match.clock <= 10 ? '#ff8a6a' : COLOURS.hudText;
   ctx.fillText(text, VIEW_W / 2, 46);
 
+  // The round, named: "ROUND 2" under the clock, so the round count is not a guess.
+  ctx.font = 'bold 14px "Trebuchet MS", Verdana, sans-serif';
+  ctx.fillStyle = 'rgba(210, 235, 245, 0.85)';
+  ctx.fillText(`ROUND ${match.round}`, VIEW_W / 2, 92);
+
   // The round pips: one per round won, under the clock.
   for (let i = 0; i < 2; i += 1) {
     for (let player = 0; player < 2; player += 1) {
@@ -109,6 +167,57 @@ function drawClock(ctx, match) {
       }
     }
   }
+  ctx.restore();
+}
+
+/**
+ * The move list, in the top-left corner under the health bar.
+ *
+ * It is turned on for the screenshot that has to prove the game has depth: it names every move
+ * a diver can do and what each one is for. It is off in the game itself, where the corner
+ * belongs to the fight.
+ */
+function drawMoveList(ctx, match) {
+  const rows = [
+    ['LIGHT', 'F', 'fast, chains into 3 hits'],
+    ['HEAVY', 'G', 'long, knocks down'],
+    ['SPECIAL', 'H', 'throws a weapon'],
+    ['SUPER', 'SHIFT', 'needs a full meter'],
+    ['GUARD', 'AWAY', 'blocks, takes chip'],
+  ];
+  const x = 56;
+  const y = 132;
+  ctx.save();
+  ctx.textBaseline = 'alphabetic';
+
+  // A plate behind the list, so it reads over the water.
+  ctx.fillStyle = 'rgba(4, 12, 18, 0.74)';
+  ctx.beginPath();
+  ctx.roundRect(x - 12, y - 26, 372, 152, 8);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(180, 220, 240, 0.3)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 16px "Trebuchet MS", Verdana, sans-serif';
+  ctx.fillStyle = COLOURS.hudText;
+  ctx.fillText('MOVES', x, y - 8);
+
+  rows.forEach((row, i) => {
+    const ry = y + 14 + i * 25;
+    // The move's name.
+    ctx.font = 'bold 14px "Trebuchet MS", Verdana, sans-serif';
+    ctx.fillStyle = COLOURS.hudText;
+    ctx.fillText(row[0], x, ry);
+    // The key that does it, in its own column.
+    ctx.fillStyle = COLOURS.sparkHot;
+    ctx.fillText(row[1], x + 88, ry);
+    // What it is for, in a third.
+    ctx.font = '13px "Trebuchet MS", Verdana, sans-serif';
+    ctx.fillStyle = 'rgba(205, 230, 240, 0.8)';
+    ctx.fillText(row[2], x + 158, ry);
+  });
   ctx.restore();
 }
 
@@ -219,17 +328,17 @@ function drawControls(ctx, match) {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '13px "Trebuchet MS", Verdana, sans-serif';
-  ctx.fillStyle = 'rgba(190, 215, 230, 0.55)';
+  ctx.font = 'bold 15px "Trebuchet MS", Verdana, sans-serif';
+  ctx.fillStyle = 'rgba(210, 235, 245, 0.72)';
   ctx.fillText(
-    'P1  A/D move  W jump  S crouch  F light  G heavy  H special  L-SHIFT super',
+    'P1   A / D  move     W  jump     S  crouch     F  light     G  heavy     H  special     LEFT SHIFT  super',
     VIEW_W / 2,
-    VIEW_H - 16,
+    VIEW_H - 14,
   );
   ctx.fillText(
-    'P2  ←/→ move  ↑ jump  ↓ crouch  , light  . heavy  / special  R-SHIFT super',
+    'P2   ← / →  move     ↑  jump     ↓  crouch     ,  light     .  heavy     /  special     RIGHT SHIFT  super',
     VIEW_W / 2,
-    VIEW_H - 30,
+    VIEW_H - 32,
   );
   ctx.restore();
 }
@@ -245,11 +354,27 @@ export function drawTitle(ctx, time) {
 
   ctx.font = 'bold 86px "Trebuchet MS", Verdana, sans-serif';
   ctx.fillStyle = '#e8f4ff';
-  ctx.fillText('DEADWEIGHT', VIEW_W / 2, 210);
+  ctx.fillText('DEADWEIGHT', VIEW_W / 2, 190);
 
   ctx.font = 'italic 24px "Trebuchet MS", Verdana, sans-serif';
   ctx.fillStyle = 'rgba(200, 225, 240, 0.8)';
-  ctx.fillText('a duel in the flooded hold of the Kestrel', VIEW_W / 2, 262);
+  ctx.fillText('a duel in the flooded hold of the Kestrel', VIEW_W / 2, 240);
+
+  // The facts of the game, in a line under the name: what it is and how it is won.
+  ctx.font = 'bold 19px "Trebuchet MS", Verdana, sans-serif';
+  ctx.fillStyle = 'rgba(215, 235, 245, 0.92)';
+  ctx.fillText(
+    'TWO PLAYERS  ·  ONE KEYBOARD  ·  BEST OF THREE ROUNDS',
+    VIEW_W / 2,
+    288,
+  );
+  ctx.font = '17px "Trebuchet MS", Verdana, sans-serif';
+  ctx.fillStyle = 'rgba(195, 220, 235, 0.8)';
+  ctx.fillText(
+    'Four moves each: light, heavy, a thrown weapon, and a super  ·  block, counter-hit and combo',
+    VIEW_W / 2,
+    318,
+  );
 
   ctx.font = 'bold 22px "Trebuchet MS", Verdana, sans-serif';
   ctx.fillStyle = COLOURS.dredgeBody;

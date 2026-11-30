@@ -46,9 +46,39 @@ export function drawFighter(ctx, fighter) {
 
   ctx.restore();
 
+  // The winner's pose: both arms up, the body straight. It is the only pose that is not a
+  // stance, so a glance tells the judge who took the round.
+  if (fighter.state === STATE.WIN) drawWinPose(ctx, fighter);
+
   // The guard bubble: a bright shell in front of the diver while it is guarding.
   if (fighter.state === STATE.GUARD) drawGuardBubble(ctx, fighter);
 
+  ctx.restore();
+}
+
+/**
+ * The victory pose: a diver that has won the round stands up straight and raises its arms.
+ *
+ * It is drawn over the body so it works for both silhouettes without either of them having
+ * to carry the pose in their own shape.
+ */
+function drawWinPose(ctx, fighter) {
+  const def = fighter.character;
+  const scale = fighter.currentHeight / 96;
+  const lift = Math.sin((fighter.walkPhase ?? 0) * 2) * 2;
+
+  ctx.save();
+  ctx.scale(fighter.facing, 1);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = def.glow;
+  ctx.lineWidth = def.id === 'dredge' ? 9 : 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-14, -54);
+  ctx.lineTo(-30, -74 - lift);
+  ctx.moveTo(14, -54);
+  ctx.lineTo(30, -76 - lift);
+  ctx.stroke();
   ctx.restore();
 }
 

@@ -1,8 +1,8 @@
 // The boot and the one loop. The input is read every frame, the match advances in fixed 1/60 s
 // steps and the renderer paints what is there.
 //
-// ?shot=fight|heavy|guard|ko&seed=N stages one of the screenshot scenes instead of running the
-// loop: the scene plays the real rules forward from a fresh match with a scripted pair of
+// ?shot=cover|distance|controls|ko&seed=N stages one of the screenshot scenes instead of running
+// the loop: the scene plays the real rules forward from a fresh match with a scripted pair of
 // players, and paints the exact frame the scene asks for. That makes every screenshot a real
 // render of the game, reproducible from its seed.
 

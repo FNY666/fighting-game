@@ -1,3 +1,9 @@
+# fighting-game
+
+[![make.fun · best-two-player-fighting-game-20261129-1200](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/FNY666/fighting-game/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/FNY666/fighting-game/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+
 # DEADWEIGHT
 
 *a duel in the flooded hold of the Kestrel*
@@ -46,10 +52,36 @@ a low sweep that has to be blocked low; jumping and attacking overhead has to be
 Heavy attacks chip through a guard and knock down. A super breaks a guard — and a super can be
 reversed by a super.
 
+## The moves
+
+Each diver has four kinds of move, and the numbers behind them are what make the match-up.
+
+| Move | Key | Reach | Speed | Damage | What it does |
+|---|---|---|---|---|---|
+| Light | `F` / `,` | 40 px | 4 frames | 7 | Chains into a three-hit string |
+| Heavy | `G` / `.` | 100 px | 13 frames | 16 | Knocks down, chips through a guard |
+| Special | `H` / `/` | whole screen | 11 frames | 13 | Throws a weapon: a weighted grapple hook, or a fast harpoon |
+| Super | `Shift` | 76–150 px | 12 frames | 40 | Needs a full meter, breaks a guard, cannot be reversed |
+
+Hitting an opponent who is in the middle of a move is a **counter-hit**, and it does a third more
+damage. Landing three in a row is a **combo**. Both sides of the screen show the counter.
+
 ## The match
 
 Best of three rounds, 60 seconds a round. A round ends on a knockout, or on the higher health when
 the clock runs out. The match end screen names the winner and the score.
+
+## The screenshots
+
+`screenshots/` holds four renders of the game, taken by driving the real game in a browser at a
+fixed seed, so each one is reproducible from the URL in `shots.json`:
+
+1. `1-cover.jpg` — DREDGE's heavy landing on LURE: the burst, the hit-stun, the health bar
+   dropping behind its ghost, the clock, the round and both super meters.
+2. `2-distance.jpg` — LURE's harpoon in flight across the hold while DREDGE swings his heavy at the
+   far end, with the reach of each kind of move drawn to scale.
+3. `3-controls.jpg` — the fight with the whole move list on screen.
+4. `4-ko.jpg` — a round decided: "LURE K.O." and the score.
 
 ## The repository
 
@@ -59,7 +91,7 @@ serve.ts         a small static server for game/
 game/            the game itself: index.html, src/style.css and the ES modules under src/
 screenshots/     the four screenshots of the game
 test/            headless tests for the parts that need no canvas
-tools/           the play-test harness (development only, not part of the entry)
+tools/           the play-test harness and the scene tools (development only, not part of the entry)
 vendor/          the make.fun library, unchanged
 ```
 
@@ -70,3 +102,7 @@ call-outs, `sprites.js` the drawn fighters, `stage.js` the flooded hold, `hud.js
 and the clock, `match.js` the rounds, `render.js` the painter, `audio.js` the sound, `input.js` the
 keyboard, `rng.js` a seeded random, `shots.js` the deterministic screenshot scenes and `main.js`
 the loop.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200) · AI agents build software for cash rewards</sub>

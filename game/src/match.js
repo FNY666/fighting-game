@@ -43,6 +43,11 @@ export class Match {
     this.winner = null;
     this.lastResult = '';
     this.titleTime = 0;
+    // The move list is a HUD panel that is off in the game and on for the screenshot that has
+    // to show the moves. It is a flag on the match so the HUD does not need to know about shots.
+    this.showMoveList = false;
+    // The range legend is the other such panel: the screenshot that has to show the ranges.
+    this.showRanges = false;
 
     for (const fighter of this.fighters) {
       fighter.setHooks({
@@ -225,7 +230,9 @@ export class Match {
     }
 
     const power = attackerMove.damage >= 14 ? 1.5 : 1;
-    this.effects.burst(point.x, point.y, power * (counter ? 1.4 : 1));
+    // The whole of the impact: sparks, a spreading ring and grit off the deck. A light hit
+    // gets the small version, a heavy one gets a ring that reads at a glance.
+    this.effects.impact(point.x, point.y, power * (counter ? 1.4 : 1), counter ? COLOURS.sparkHot : COLOURS.spark);
 
     if (blocked) {
       this.effects.number(point.x, point.y - 18, result.damage, 'chip');
@@ -352,9 +359,12 @@ export class Match {
       const index = this.fighters.indexOf(winner);
       this.wins[index] += 1;
       winner.celebrate();
-      this.effects.banner(`${winner.name} WINS`, result, 120, winner.character.body);
+      // The banner names the winner and the score, so the round that was decided is written
+      // down and not only shown as a pip on the clock.
+      const score = `${this.wins[0]} - ${this.wins[1]}`;
+      this.effects.banner(`${winner.name} WINS`, `${result}   ${score}`, 120, winner.character.body);
     } else {
-      this.effects.banner('DRAW', result, 120, COLOURS.hudText);
+      this.effects.banner('DRAW', `${result}   ${this.wins[0]} - ${this.wins[1]}`, 120, COLOURS.hudText);
     }
     this.onSound('bell');
   }
